@@ -1,6 +1,6 @@
 package io.appform.memq.actor;
 
-import com.google.common.base.Preconditions;
+import static com.google.common.base.Preconditions.checkArgument;
 import io.appform.memq.observer.ActorObserver;
 import io.appform.memq.observer.ActorObserverContext;
 import io.appform.memq.observer.ObserverMessageMeta;
@@ -65,7 +65,7 @@ public class Actor<M extends Message> implements AutoCloseable {
         // Adding a new DispatcherType will cause a compile error here if not handled.
         switch (dispatcherType){
             case SYNC ->
-                    Preconditions.checkArgument( maxConcurrencyPerPartition == maxSizePerPartition,
+                    checkArgument( maxConcurrencyPerPartition == maxSizePerPartition,
                     "Max Queue size and max concurrency has to be same for sync dispatcher");
             case ASYNC_ISOLATED -> {
                 // No-op: ASYNC_ISOLATED dispatcher has no specific validation requirements
@@ -138,15 +138,15 @@ public class Actor<M extends Message> implements AutoCloseable {
     }
 
    void processWithObserver(final InternalMessage<M> internalMessage) {
-        val observerMessageMeta = new ObserverMessageMeta(internalMessage.id(), internalMessage.publishedAt(),
-                internalMessage.validTill());
+        val observerMessageMeta = new ObserverMessageMeta(internalMessage.id(), internalMessage.validTill(),
+                internalMessage.publishedAt(), internalMessage.publishedAtNanos());
         this.rootObserver.execute(ActorObserverContext.builder()
                         .messageMeta(observerMessageMeta)
                         .message(internalMessage.message())
                         .operation(ActorOperation.CONSUME)
                         .actorName(this.name)
                         .build(),
-                () -> process(internalMessage));
+                () -> process(internalMessage, observerMessageMeta));
     }
 
     String getName() {
@@ -162,12 +162,12 @@ public class Actor<M extends Message> implements AutoCloseable {
     }
 
     private boolean process(final InternalMessage<M> internalMessage, final ObserverMessageMeta observerMessageMeta) {
-        val id = internalMessage.getId();
-        val message = internalMessage.getMessage();
+        val id = internalMessage.id();
+        val message = internalMessage.message();
         var status = false;
-        var messageMeta = new MessageMeta(internalMessage.getPublishedAt(),
-                internalMessage.getValidTill(),
-                internalMessage.getHeaders());
+        var messageMeta = new MessageMeta(internalMessage.publishedAt(),
+                internalMessage.validTill(),
+                internalMessage.headers());
         try {
             val valid = this.rootObserver.execute(ActorObserverContext.builder()
                             .messageMeta(observerMessageMeta)

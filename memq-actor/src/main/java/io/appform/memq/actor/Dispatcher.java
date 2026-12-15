@@ -42,7 +42,7 @@ interface Dispatcher<M extends Message> extends AutoCloseable {
                 .map(mailbox.getMessages()::get)
                 .toList();
         messagesToBeDelivered.forEach(internalMessage -> mailbox.getActor().getExecutorService().submit(() -> {
-            val id = internalMessage.getId();
+            val id = internalMessage.id();
             try {
                 mailbox.getActor().processWithObserver(internalMessage);
             }
