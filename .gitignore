@@ -90,3 +90,8 @@ out.*
 */creds.sh
 .run
 build*
+.project
+.settings
+.classpath
+.factorypath
+
