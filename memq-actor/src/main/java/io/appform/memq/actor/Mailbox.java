@@ -87,7 +87,7 @@ class Mailbox<M extends Message> implements AutoCloseable {
                 return false;
             }
             val internalMessage = new InternalMessage<>(message.id(), message.validTill(),
-                    System.currentTimeMillis(), message.headers(), message);
+                    System.currentTimeMillis(), System.nanoTime(), message.headers(), message);
             messages.putIfAbsent(internalMessage.getId(), internalMessage);
             actor.getMessageDispatcher().triggerDispatch(this);
             return true;
