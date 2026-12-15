@@ -25,9 +25,6 @@ hs_err_pid*
 *.ipr
 *.iml
 venv
-.project
-.factorypath
-.classpath
 
 ## Plugin-specific files:
 
@@ -93,6 +90,10 @@ out.*
 */creds.sh
 .run
 build*
+.project
+.settings
+.classpath
+.factorypath
 
 # Agents
 .pi/
