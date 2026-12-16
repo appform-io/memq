@@ -66,25 +66,35 @@ public class ActorMetricObserver extends ActorObserver {
 
     private boolean metered(ActorObserverContext<? extends Message> context, BooleanSupplier supplier) {
         val metricData = getMetricData(context);
-        metricData.getTotal().mark();
-        val timer = metricData.getTimer().time();
+        recordQueueWait(context, metricData);
+        metricData.total().mark();
+        val timer = metricData.timer().time();
         try {
             val ret = proceed(context, supplier);
             if(ret) {
-                metricData.getSuccess().mark();
+                metricData.success().mark();
             }
             else {
-                metricData.getFailed().mark();
+                metricData.failed().mark();
             }
             return ret;
         }
         catch (Throwable t) {
-            metricData.getFailed().mark();
+            metricData.failed().mark();
             throw t;
         }
         finally {
             timer.stop();
         }
+    }
+
+    /**
+     * Records time spent by a message between publish and start of consumption.
+     */
+    private void recordQueueWait(final ActorObserverContext<? extends Message> context,
+                                 final MetricData metricData) {
+        val waitNanos = System.nanoTime() - context.getMessageMeta().publishedAtNanos();
+        metricData.queueWait().update(waitNanos, TimeUnit.NANOSECONDS);
     }
 
     private MetricData getMetricData(final ActorObserverContext<? extends Message> context) {
@@ -103,11 +113,13 @@ public class ActorMetricObserver extends ActorObserver {
                 .success(metricRegistry.meter(MetricRegistry.name(metricPrefix, "success")))
                 .failed(metricRegistry.meter(MetricRegistry.name(metricPrefix, "failed")))
                 .total(metricRegistry.meter(MetricRegistry.name(metricPrefix, "total")))
+                .queueWait(metricRegistry.timer(MetricRegistry.name(metricPrefix, "queue_wait"),
+                                                () -> new Timer(new SlidingTimeWindowArrayReservoir(60, TimeUnit.SECONDS))))
                 .build();
     }
 
     private String getMetricPrefix(final MetricKeyData metricKeyData) {
-        return getMetricPrefix(actorName, metricKeyData.getOperation());
+        return getMetricPrefix(actorName, metricKeyData.operation());
     }
 
     private String getMetricPrefix(String... metricNames) {

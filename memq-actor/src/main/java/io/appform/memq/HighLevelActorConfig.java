@@ -4,13 +4,13 @@ import io.appform.memq.exceptionhandler.config.DropConfig;
 import io.appform.memq.exceptionhandler.config.ExceptionHandlerConfig;
 import io.appform.memq.retry.config.NoRetryConfig;
 import io.appform.memq.retry.config.RetryConfig;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.extern.jackson.Jacksonized;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
 
 @Value
 @Builder
@@ -30,7 +30,7 @@ public class HighLevelActorConfig {
 
     @Min(1)
     @Builder.Default
-    int maxConcurrencyPerPartition = Integer.MAX_VALUE;
+    int maxConcurrencyPerPartition = Constants.DEFAULT_MAX_CONCURRENCY_PER_PARTITION;
 
     @Valid
     @NotNull

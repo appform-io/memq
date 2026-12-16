@@ -90,3 +90,13 @@ out.*
 */creds.sh
 .run
 build*
+.project
+.settings
+.classpath
+.factorypath
+
+# Agents
+.pi/
+.planning/
+.settings/
+config.json
