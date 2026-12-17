@@ -29,11 +29,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Set up JDK 17 and cache Maven
+      - name: Set up JDK 21 and cache Maven
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: 'maven'
 
       - name: Build (run unit + integration tests)
